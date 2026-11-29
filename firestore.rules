@@ -1,0 +1,145 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'bemvindoardsbh@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidOptionList(listVal) {
+      return listVal is list && listVal.size() >= 1 && listVal.size() <= 20 && listVal[0] is map;
+    }
+
+    function isValidCategory(data, categoryId) {
+      return data.keys().hasAll(['id', 'label', 'order', 'active', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'label', 'order', 'active', 'updatedAt'])
+        && data.id is string && data.id == categoryId && data.id.size() >= 1 && data.id.size() <= 64
+        && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 80
+        && data.order is number && data.order >= 0 && data.order <= 10000
+        && data.active is bool
+        && data.updatedAt == request.time;
+    }
+
+    function isValidProduct(data, productId) {
+      return data.keys().hasAll([
+          'id', 'title', 'subtitle', 'category', 'categoryLabel',
+          'productionTime', 'basePrice', 'featuredInHero', 'popular',
+          'active', 'order', 'formats', 'materials', 'finishes',
+          'quantities', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'subtitle', 'category', 'categoryLabel',
+          'productionTime', 'basePrice', 'imageUrl', 'vectorVariant',
+          'featuredInHero', 'popular', 'active', 'order',
+          'formats', 'materials', 'finishes', 'quantities', 'updatedAt'
+        ])
+        && data.id is string && data.id == productId && data.id.size() >= 1 && data.id.size() <= 100
+        && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.subtitle is string && data.subtitle.size() >= 1 && data.subtitle.size() <= 300
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 64
+        && data.category.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.categoryLabel is string && data.categoryLabel.size() >= 1 && data.categoryLabel.size() <= 80
+        && data.productionTime is string && data.productionTime.size() >= 1 && data.productionTime.size() <= 60
+        && data.basePrice is number && data.basePrice >= 0 && data.basePrice <= 1000000
+        && (!data.keys().hasAny(['imageUrl']) || (data.imageUrl is string && data.imageUrl.size() <= 1000))
+        && (!data.keys().hasAny(['vectorVariant']) || (data.vectorVariant is string && data.vectorVariant.size() <= 40))
+        && data.featuredInHero is bool
+        && data.popular is bool
+        && data.active is bool
+        && data.order is number && data.order >= 0 && data.order <= 10000
+        && isValidOptionList(data.formats)
+        && isValidOptionList(data.materials)
+        && isValidOptionList(data.finishes)
+        && isValidOptionList(data.quantities)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidStoreSettings(data) {
+      return data.keys().hasAll(['whatsappNumber', 'storeName', 'heroTitle', 'heroSubtitle', 'updatedAt'])
+        && data.keys().hasOnly(['whatsappNumber', 'storeName', 'heroTitle', 'heroSubtitle', 'updatedAt'])
+        && data.whatsappNumber is string && data.whatsappNumber.size() >= 8 && data.whatsappNumber.size() <= 20
+        && data.storeName is string && data.storeName.size() >= 1 && data.storeName.size() <= 100
+        && data.heroTitle is string && data.heroTitle.size() >= 1 && data.heroTitle.size() <= 160
+        && data.heroSubtitle is string && data.heroSubtitle.size() >= 1 && data.heroSubtitle.size() <= 320
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'addedAt'])
+        && data.keys().hasOnly(['email', 'addedAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.addedAt == request.time;
+    }
+
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isValidId(categoryId) && isAdmin() && isValidCategory(incoming(), categoryId);
+      allow update: if isValidId(categoryId) && isAdmin() && isValidCategory(incoming(), categoryId)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'order', 'active', 'updatedAt']);
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isValidId(productId) && isAdmin() && isValidProduct(incoming(), productId);
+      allow update: if isValidId(productId) && isAdmin() && isValidProduct(incoming(), productId)
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'subtitle', 'category', 'categoryLabel', 'productionTime',
+          'basePrice', 'imageUrl', 'vectorVariant', 'featuredInHero',
+          'popular', 'active', 'order', 'formats', 'materials',
+          'finishes', 'quantities', 'updatedAt'
+        ]);
+      allow delete: if isValidId(productId) && isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'store';
+      allow create: if isValidId(settingId) && settingId == 'store' && isAdmin() && isValidStoreSettings(incoming());
+      allow update: if isValidId(settingId) && settingId == 'store' && isAdmin() && isValidStoreSettings(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'whatsappNumber', 'storeName', 'heroTitle', 'heroSubtitle', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isAdmin() || (isVerifiedUser() && request.auth.uid == adminUid));
+      allow list: if isAdmin();
+      allow create: if isValidId(adminUid) && isAdmin() && isValidAdminUser(incoming());
+      allow update: if isValidId(adminUid) && isAdmin() && isValidAdminUser(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'addedAt']);
+      allow delete: if isValidId(adminUid) && isAdmin();
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Franato Cards Impressos",
+  "description": "Vitrine online estilo Netflix da gráfica Franato Cards Impressos para adesivos, cartões de visita, banners, panfletos e materiais gráficos com fechamento direto no WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

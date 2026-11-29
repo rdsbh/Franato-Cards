@@ -1,0 +1,226 @@
+{
+  "entities": {
+    "Category": {
+      "title": "Category",
+      "description": "Print shop catalog category displayed on the storefront and filter bar.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "URL-safe category identifier",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "description": "Human-readable category name",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "order": {
+          "type": "number",
+          "description": "Display sort order"
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether category is visible on the public storefront"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["id", "label", "order", "active", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Print product with customizable formats, materials, finishes, and quantity pricing tiers.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Product slug identifier",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Product title",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "Short product summary",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "category": {
+          "type": "string",
+          "description": "Category ID reference",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "categoryLabel": {
+          "type": "string",
+          "description": "Denormalized category display label",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "productionTime": {
+          "type": "string",
+          "description": "Estimated production lead time",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "basePrice": {
+          "type": "number",
+          "description": "Starting base price in BRL"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Product cover image path or URL",
+          "maxLength": 1000
+        },
+        "vectorVariant": {
+          "type": "string",
+          "description": "Optional fallback vector cover style",
+          "maxLength": 40
+        },
+        "featuredInHero": {
+          "type": "boolean",
+          "description": "Whether product is highlighted in hero"
+        },
+        "popular": {
+          "type": "boolean",
+          "description": "Whether product appears in Mais Pedidos"
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether product is published on the storefront"
+        },
+        "order": {
+          "type": "number",
+          "description": "Display sort order"
+        },
+        "formats": {
+          "type": "array",
+          "description": "Available print format/size options"
+        },
+        "materials": {
+          "type": "array",
+          "description": "Available paper/material options"
+        },
+        "finishes": {
+          "type": "array",
+          "description": "Available finishing options"
+        },
+        "quantities": {
+          "type": "array",
+          "description": "Available quantity and multiplier tiers"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "subtitle",
+        "category",
+        "categoryLabel",
+        "productionTime",
+        "basePrice",
+        "featuredInHero",
+        "popular",
+        "active",
+        "order",
+        "formats",
+        "materials",
+        "finishes",
+        "quantities",
+        "updatedAt"
+      ]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Public storefront configuration such as WhatsApp destination number and hero copy.",
+      "type": "object",
+      "properties": {
+        "whatsappNumber": {
+          "type": "string",
+          "description": "WhatsApp number digits with country code",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "storeName": {
+          "type": "string",
+          "description": "Store display name",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "heroTitle": {
+          "type": "string",
+          "description": "Main hero headline",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "heroSubtitle": {
+          "type": "string",
+          "description": "Main hero subheadline",
+          "minLength": 1,
+          "maxLength": 320
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["whatsappNumber", "storeName", "heroTitle", "heroSubtitle", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized store administrator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Verified administrator email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin was added"
+        }
+      },
+      "required": ["email", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Print shop categories"
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Print shop products and options"
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Global store settings document (store)"
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized administrator UIDs"
+    }
+  }
+}
