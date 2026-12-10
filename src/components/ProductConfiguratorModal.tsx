@@ -8,6 +8,7 @@ import {
   getWhatsAppUrl,
   PrintProduct,
 } from '../data/catalog';
+import { trackWhatsAppConversion } from '../lib/analytics';
 import { ProductCoverArtwork } from './ProductCoverArtwork';
 
 interface ProductConfiguratorModalProps {
@@ -332,6 +333,7 @@ export function ProductConfiguratorModal({
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackWhatsAppConversion()}
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#25D366] hover:bg-[#1EBE5D] text-[#042311] text-sm font-bold whitespace-nowrap transition-colors"
                 >
                   <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />

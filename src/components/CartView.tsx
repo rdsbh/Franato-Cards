@@ -15,6 +15,7 @@ import {
   formatBRL,
   getWhatsAppUrl,
 } from '../data/catalog';
+import { trackWhatsAppConversion } from '../lib/analytics';
 import { ProductCoverArtwork } from './ProductCoverArtwork';
 
 interface CartViewProps {
@@ -324,6 +325,7 @@ export function CartView({
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackWhatsAppConversion()}
                   className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-lg bg-white hover:bg-zinc-200 text-[#111215] text-sm font-bold whitespace-nowrap transition-colors"
                 >
                   <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -355,6 +357,7 @@ export function CartView({
             href={directContactUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackWhatsAppConversion()}
             className="inline-flex items-center justify-center gap-2 text-xs sm:text-sm text-zinc-600 hover:text-[#111215] transition-colors"
           >
             <MessageCircle className="w-4 h-4" aria-hidden="true" />

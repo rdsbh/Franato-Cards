@@ -8,6 +8,7 @@ import {
   getWhatsAppUrl,
   PrintProduct,
 } from '../data/catalog';
+import { trackWhatsAppConversion } from '../lib/analytics';
 import { ProductCoverArtwork } from './ProductCoverArtwork';
 
 interface ProductCardProps {
@@ -127,6 +128,7 @@ export function ProductCard({
               href={directWhatsAppUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackWhatsAppConversion()}
               className="inline-flex items-center gap-1 text-xs font-medium text-[#25D366] hover:text-[#4AE382] transition-colors whitespace-nowrap"
             >
               <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
