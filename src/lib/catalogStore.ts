@@ -148,6 +148,32 @@ function sanitizeQuantities(quantities: QuantityTier[]): QuantityTier[] {
   return list;
 }
 
+export function isLegacyPanfletoProduct(prod: StoreProduct): boolean {
+  if (prod.id !== 'panfleto-couche-promocional') return false;
+  const hasOldPaper = prod.materials.some(
+    (m) => m.id === 'couche-90' || m.id === 'couche-115' || m.id === 'couche-150'
+  );
+  const hasOldFinish = prod.finishes.some((f) => f.id === '4x0');
+  const has4x4Finish = prod.finishes.some((f) => f.id === '4x4');
+  const hasNo4x4Matrix =
+    has4x4Finish &&
+    !prod.quantities.some((q) => typeof q.variantPrices?.['10x15|4x4'] === 'number');
+  return hasOldPaper || hasOldFinish || hasNo4x4Matrix;
+}
+
+function mergeUpdatedPanfleto(cloudProd: StoreProduct): StoreProduct {
+  const latestDefault = DEFAULT_PRODUCTS.find((p) => p.id === 'panfleto-couche-promocional');
+  if (!latestDefault) return cloudProd;
+  return {
+    ...latestDefault,
+    active: cloudProd.active,
+    popular: cloudProd.popular,
+    featuredInHero: cloudProd.featuredInHero,
+    order: cloudProd.order,
+    imageUrl: cloudProd.imageUrl ?? latestDefault.imageUrl,
+  };
+}
+
 export function subscribeToCatalog(callbacks: {
   onCategories: (categories: StoreCategory[], fromCloud: boolean) => void;
   onProducts: (products: StoreProduct[], fromCloud: boolean) => void;
@@ -200,7 +226,7 @@ export function subscribeToCatalog(callbacks: {
           const rawFinishes = Array.isArray(data.finishes) ? (data.finishes as ProductOption[]) : [];
           const rawQuantities = Array.isArray(data.quantities) ? (data.quantities as QuantityTier[]) : [];
 
-          return {
+          const mapped: StoreProduct = {
             id: String(data.id ?? d.id),
             title: String(data.title ?? 'Produto'),
             subtitle: String(data.subtitle ?? ''),
@@ -222,6 +248,7 @@ export function subscribeToCatalog(callbacks: {
             finishes: sanitizeOptions(rawFinishes, 'Acabamento Padrão'),
             quantities: sanitizeQuantities(rawQuantities),
           };
+          return isLegacyPanfletoProduct(mapped) ? mergeUpdatedPanfleto(mapped) : mapped;
         })
         .sort((a, b) => a.order - b.order);
       callbacks.onProducts(items, true);
@@ -274,6 +301,37 @@ export async function checkIsUserAdmin(uid: string, email?: string | null): Prom
   try {
     const snap = await getDoc(doc(db, 'admins', uid));
     return snap.exists();
+  } catch {
+    return false;
+  }
+}
+
+export async function syncPanfletoIfLegacyToFirestore(): Promise<boolean> {
+  try {
+    const snap = await getDoc(doc(db, 'products', 'panfleto-couche-promocional'));
+    if (!snap.exists()) return false;
+    const data = snap.data();
+    const cloudProd: StoreProduct = {
+      id: String(data.id ?? snap.id),
+      title: String(data.title ?? 'Panfleto & Flyer Couchê'),
+      subtitle: String(data.subtitle ?? ''),
+      category: String(data.category ?? 'panfletos'),
+      categoryLabel: String(data.categoryLabel ?? 'Panfletos & Folders'),
+      productionTime: String(data.productionTime ?? '2 a 3 dias úteis'),
+      basePrice: Number(data.basePrice) || 0,
+      imageUrl: typeof data.imageUrl === 'string' && data.imageUrl ? data.imageUrl : undefined,
+      featuredInHero: Boolean(data.featuredInHero),
+      popular: Boolean(data.popular),
+      active: data.active !== false,
+      order: typeof data.order === 'number' ? data.order : 0,
+      formats: Array.isArray(data.formats) ? (data.formats as ProductOption[]) : [],
+      materials: Array.isArray(data.materials) ? (data.materials as ProductOption[]) : [],
+      finishes: Array.isArray(data.finishes) ? (data.finishes as ProductOption[]) : [],
+      quantities: Array.isArray(data.quantities) ? (data.quantities as QuantityTier[]) : [],
+    };
+    if (!isLegacyPanfletoProduct(cloudProd)) return false;
+    await saveProductToFirestore(mergeUpdatedPanfleto(cloudProd));
+    return true;
   } catch {
     return false;
   }

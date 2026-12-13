@@ -39,6 +39,7 @@ import {
   StoreCategory,
   StoreProduct,
   StoreSettings,
+  syncPanfletoIfLegacyToFirestore,
 } from '../lib/catalogStore';
 import { auth, BOOTSTRAP_ADMIN_EMAIL, googleProvider } from '../lib/firebase';
 import { ProductCoverArtwork } from './ProductCoverArtwork';
@@ -114,6 +115,12 @@ export function AdminPanel({
       if (nextUser) {
         const adminCheck = await checkIsUserAdmin(nextUser.uid, nextUser.email);
         setIsAdmin(adminCheck);
+        if (adminCheck) {
+          const synced = await syncPanfletoIfLegacyToFirestore();
+          if (synced) {
+            showToast('Valores atualizados do Panfleto sincronizados na nuvem.');
+          }
+        }
       } else {
         setIsAdmin(false);
       }

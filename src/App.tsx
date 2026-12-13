@@ -402,14 +402,21 @@ export default function App() {
 
       <footer className="border-t border-white/8 bg-[#0E0F12]">
         <div className="max-w-7xl mx-auto px-6 py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-zinc-400">
-          <div>
-            <span className="font-display text-sm font-bold text-white">
-              {settings.storeName}
-            </span>
-            <span className="mx-2 text-zinc-600" aria-hidden="true">
-              ·
-            </span>
-            <span>Pedidos direto no WhatsApp</span>
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/assets/aistudio/logo-franato-cards-oficial_e9455cdc.png"
+              alt={`Logotipo ${settings.storeName}`}
+              className="w-7 h-7 rounded-full object-contain shrink-0"
+            />
+            <div>
+              <span className="font-display text-sm font-bold text-white">
+                {settings.storeName}
+              </span>
+              <span className="mx-2 text-zinc-600" aria-hidden="true">
+                ·
+              </span>
+              <span>Pedidos direto no WhatsApp</span>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-4">

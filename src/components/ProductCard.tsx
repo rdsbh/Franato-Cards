@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronDown, Eye, MessageCircle, ShoppingCart } from 'lucide-react';
 import {
   buildSingleProductWhatsAppMessage,
@@ -31,6 +31,18 @@ export function ProductCard({
   const [finishId, setFinishId] = useState(product.finishes[0]?.id ?? '');
   const [qtyValue, setQtyValue] = useState<number>(product.quantities[0]?.qty ?? 1);
   const [justAdded, setJustAdded] = useState(false);
+
+  useEffect(() => {
+    if (!product.formats.some((f) => f.id === formatId)) {
+      setFormatId(product.formats[0]?.id ?? '');
+    }
+    if (!product.finishes.some((f) => f.id === finishId)) {
+      setFinishId(product.finishes[0]?.id ?? '');
+    }
+    if (!product.quantities.some((q) => q.qty === qtyValue)) {
+      setQtyValue(product.quantities[0]?.qty ?? 1);
+    }
+  }, [product, formatId, finishId, qtyValue]);
 
   const selectedFormat = useMemo(
     () => product.formats.find((f) => f.id === formatId) ?? product.formats[0] ?? FALLBACK_OPTION,

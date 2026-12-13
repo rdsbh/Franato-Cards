@@ -37,9 +37,14 @@ export function Header({
             onSelectCategory('todos');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="font-display text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-3 font-display text-base sm:text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0"
         >
-          {storeName}
+          <img
+            src="/assets/aistudio/logo-franato-cards-oficial_e9455cdc.png"
+            alt={`Logotipo ${storeName}`}
+            className="w-9 h-9 rounded-full object-contain shrink-0"
+          />
+          <span>{storeName}</span>
         </a>
 
         <nav
