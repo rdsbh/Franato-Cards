@@ -152,17 +152,17 @@ export const PRINT_PRODUCTS: PrintProduct[] = [
     category: 'banners',
     categoryLabel: 'Banners & Lonas',
     productionTime: '24h a 48h',
-    basePrice: 59.9,
+    basePrice: 97,
     imageUrl: '/src/assets/images/cover_banner_lona_1795875206534.jpg',
     featuredInHero: true,
     heroSummary:
       'Impressão digital eco-solvente em 1440 DPI sobre lona tramada 440g de alta resistência. Pronto para pendurar com bastão, ponteiras e corda ou ilhós.',
     popular: true,
     formats: [
-      { id: '60x90', label: '60 × 90 cm (Vertical/Horizontal)', detail: 'Ideal para vitrines e tripés', priceMultiplier: 1 },
-      { id: '80x120', label: '80 × 120 cm (Destaque Loja)', detail: 'Mais visibilidade na calçada', priceMultiplier: 1.45 },
-      { id: '100x150', label: '100 × 150 cm (Grande Formato)', detail: 'Fachadas e palcos de eventos', priceMultiplier: 2.1 },
-      { id: '120x180', label: '120 × 180 cm (Gigante)', detail: 'Máximo alcance visual externo', priceMultiplier: 2.85 },
+      { id: '60x90', label: '0,60 × 0,90 m (60 × 90 cm)', detail: 'Ideal para vitrines e tripés', priceMultiplier: 1 },
+      { id: '120x80', label: '1,20 × 0,80 m (120 × 80 cm)', detail: 'Mais visibilidade na calçada e fachada', priceMultiplier: 1.5454 },
+      { id: '100x150', label: '1,00 × 1,50 m (Grande Formato)', detail: 'Fachadas e palcos de eventos', priceMultiplier: 2.1 },
+      { id: '120x180', label: '1,20 × 1,80 m (Gigante)', detail: 'Máximo alcance visual externo', priceMultiplier: 2.85 },
     ],
     materials: [
       { id: 'lona-brilho', label: 'Lona Frontlight Brilho 440g', detail: 'Contraste intenso ao ar livre', priceMultiplier: 1 },

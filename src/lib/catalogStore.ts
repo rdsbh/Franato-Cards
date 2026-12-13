@@ -88,7 +88,7 @@ function sanitizeOptions(options: ProductOption[], defaultLabel: string): Produc
         label: clampString(o.label, 80, `${defaultLabel} ${idx + 1}`),
         priceMultiplier:
           typeof o.priceMultiplier === 'number' && o.priceMultiplier > 0
-            ? Math.round(o.priceMultiplier * 1000) / 1000
+            ? Math.round(o.priceMultiplier * 100000) / 100000
             : 1,
       };
       if (typeof o.priceAdd === 'number' && !Number.isNaN(o.priceAdd)) {
@@ -161,8 +161,19 @@ export function isLegacyPanfletoProduct(prod: StoreProduct): boolean {
   return hasOldPaper || hasOldFinish || hasNo4x4Matrix;
 }
 
-function mergeUpdatedPanfleto(cloudProd: StoreProduct): StoreProduct {
-  const latestDefault = DEFAULT_PRODUCTS.find((p) => p.id === 'panfleto-couche-promocional');
+export function isLegacyBannerProduct(prod: StoreProduct): boolean {
+  if (prod.id !== 'banner-lona-440g') return false;
+  const hasOldBasePrice = Math.abs(prod.basePrice - 59.9) < 0.01;
+  const hasNew120x80 = prod.formats.some((f) => f.id === '120x80');
+  return hasOldBasePrice || !hasNew120x80;
+}
+
+export function isLegacyCatalogProduct(prod: StoreProduct): boolean {
+  return isLegacyPanfletoProduct(prod) || isLegacyBannerProduct(prod);
+}
+
+function mergeUpdatedDefaultProduct(cloudProd: StoreProduct): StoreProduct {
+  const latestDefault = DEFAULT_PRODUCTS.find((p) => p.id === cloudProd.id);
   if (!latestDefault) return cloudProd;
   return {
     ...latestDefault,
@@ -248,7 +259,7 @@ export function subscribeToCatalog(callbacks: {
             finishes: sanitizeOptions(rawFinishes, 'Acabamento Padrão'),
             quantities: sanitizeQuantities(rawQuantities),
           };
-          return isLegacyPanfletoProduct(mapped) ? mergeUpdatedPanfleto(mapped) : mapped;
+          return isLegacyCatalogProduct(mapped) ? mergeUpdatedDefaultProduct(mapped) : mapped;
         })
         .sort((a, b) => a.order - b.order);
       callbacks.onProducts(items, true);
@@ -306,35 +317,40 @@ export async function checkIsUserAdmin(uid: string, email?: string | null): Prom
   }
 }
 
-export async function syncPanfletoIfLegacyToFirestore(): Promise<boolean> {
-  try {
-    const snap = await getDoc(doc(db, 'products', 'panfleto-couche-promocional'));
-    if (!snap.exists()) return false;
-    const data = snap.data();
-    const cloudProd: StoreProduct = {
-      id: String(data.id ?? snap.id),
-      title: String(data.title ?? 'Panfleto & Flyer Couchê'),
-      subtitle: String(data.subtitle ?? ''),
-      category: String(data.category ?? 'panfletos'),
-      categoryLabel: String(data.categoryLabel ?? 'Panfletos & Folders'),
-      productionTime: String(data.productionTime ?? '2 a 3 dias úteis'),
-      basePrice: Number(data.basePrice) || 0,
-      imageUrl: typeof data.imageUrl === 'string' && data.imageUrl ? data.imageUrl : undefined,
-      featuredInHero: Boolean(data.featuredInHero),
-      popular: Boolean(data.popular),
-      active: data.active !== false,
-      order: typeof data.order === 'number' ? data.order : 0,
-      formats: Array.isArray(data.formats) ? (data.formats as ProductOption[]) : [],
-      materials: Array.isArray(data.materials) ? (data.materials as ProductOption[]) : [],
-      finishes: Array.isArray(data.finishes) ? (data.finishes as ProductOption[]) : [],
-      quantities: Array.isArray(data.quantities) ? (data.quantities as QuantityTier[]) : [],
-    };
-    if (!isLegacyPanfletoProduct(cloudProd)) return false;
-    await saveProductToFirestore(mergeUpdatedPanfleto(cloudProd));
-    return true;
-  } catch {
-    return false;
+export async function syncLegacyDefaultsToFirestore(): Promise<boolean> {
+  const targetIds = ['panfleto-couche-promocional', 'banner-lona-440g'];
+  let anySynced = false;
+  for (const targetId of targetIds) {
+    try {
+      const snap = await getDoc(doc(db, 'products', targetId));
+      if (!snap.exists()) continue;
+      const data = snap.data();
+      const cloudProd: StoreProduct = {
+        id: String(data.id ?? snap.id),
+        title: String(data.title ?? ''),
+        subtitle: String(data.subtitle ?? ''),
+        category: String(data.category ?? 'cartoes'),
+        categoryLabel: String(data.categoryLabel ?? 'Impressos'),
+        productionTime: String(data.productionTime ?? '2 dias úteis'),
+        basePrice: Number(data.basePrice) || 0,
+        imageUrl: typeof data.imageUrl === 'string' && data.imageUrl ? data.imageUrl : undefined,
+        featuredInHero: Boolean(data.featuredInHero),
+        popular: Boolean(data.popular),
+        active: data.active !== false,
+        order: typeof data.order === 'number' ? data.order : 0,
+        formats: Array.isArray(data.formats) ? (data.formats as ProductOption[]) : [],
+        materials: Array.isArray(data.materials) ? (data.materials as ProductOption[]) : [],
+        finishes: Array.isArray(data.finishes) ? (data.finishes as ProductOption[]) : [],
+        quantities: Array.isArray(data.quantities) ? (data.quantities as QuantityTier[]) : [],
+      };
+      if (!isLegacyCatalogProduct(cloudProd)) continue;
+      await saveProductToFirestore(mergeUpdatedDefaultProduct(cloudProd));
+      anySynced = true;
+    } catch {
+      // Ignore individual sync error
+    }
   }
+  return anySynced;
 }
 
 export async function seedInitialCatalogToFirestore(): Promise<void> {
