@@ -199,7 +199,7 @@ export const PRINT_PRODUCTS: PrintProduct[] = [
       { id: 'couche-70', label: 'Couchê Brilho 70g', detail: 'Leve e econômico para grandes tiragens', priceMultiplier: 1 },
     ],
     finishes: [
-      { id: '4x0', label: 'Impressão Só Frente (4×0)', detail: 'Verso branco liso', priceMultiplier: 1 },
+      { id: '4x1', label: 'Impressão Só Frente (4×1)', detail: 'Impressão colorida só frente', priceMultiplier: 1 },
       { id: '4x4', label: 'Frente e Verso Colorido (4×4)', detail: 'Aproveitamento total dos dois lados', priceMultiplier: 1.22 },
       { id: '4x4-uv', label: 'Frente/Verso + Verniz UV Brilho', detail: 'Acabamento espelhado resistente', priceMultiplier: 1.38 },
     ],
