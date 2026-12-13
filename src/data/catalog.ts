@@ -13,6 +13,7 @@ export interface QuantityTier {
   label: string;
   multiplier: number;
   fixedPrice?: number;
+  variantPrices?: Record<string, number>;
   discountNote?: string;
 }
 
@@ -182,11 +183,11 @@ export const PRINT_PRODUCTS: PrintProduct[] = [
   {
     id: 'panfleto-couche-promocional',
     title: 'Panfleto & Flyer Couchê',
-    subtitle: 'Alta tiragem com cores vivas para campanhas, delivery e lançamentos.',
+    subtitle: 'Alta tiragem em Couchê 70g com cores vivas para campanhas, delivery e lançamentos.',
     category: 'panfletos',
     categoryLabel: 'Panfletos & Folders',
     productionTime: '2 a 3 dias úteis',
-    basePrice: 119.9,
+    basePrice: 159.9,
     imageUrl: '/src/assets/images/cover_panfleto_folder_1795875206822.jpg',
     popular: true,
     formats: [
@@ -195,9 +196,7 @@ export const PRINT_PRODUCTS: PrintProduct[] = [
       { id: '21x297', label: '21 × 29,7 cm (A4 Folha Inteira)', detail: 'Cardápios, tablóides e portfólios', priceMultiplier: 2.4 },
     ],
     materials: [
-      { id: 'couche-90', label: 'Couchê Brilho 90g', detail: 'Leve e econômico para grandes ações', priceMultiplier: 1 },
-      { id: 'couche-115', label: 'Couchê Brilho 115g', detail: 'Padrão comercial mais encorpado', priceMultiplier: 1.15 },
-      { id: 'couche-150', label: 'Couchê Brilho 150g', detail: 'Toque firme para apresentações', priceMultiplier: 1.35 },
+      { id: 'couche-70', label: 'Couchê Brilho 70g', detail: 'Leve e econômico para grandes tiragens', priceMultiplier: 1 },
     ],
     finishes: [
       { id: '4x0', label: 'Impressão Só Frente (4×0)', detail: 'Verso branco liso', priceMultiplier: 1 },
@@ -205,10 +204,36 @@ export const PRINT_PRODUCTS: PrintProduct[] = [
       { id: '4x4-uv', label: 'Frente/Verso + Verniz UV Brilho', detail: 'Acabamento espelhado resistente', priceMultiplier: 1.38 },
     ],
     quantities: [
-      { qty: 500, label: '500 unidades', multiplier: 1 },
-      { qty: 1000, label: '1.000 unidades', multiplier: 1.3, discountNote: 'Mais pedido' },
-      { qty: 2500, label: '2.500 unidades', multiplier: 2.15 },
-      { qty: 5000, label: '5.000 unidades', multiplier: 3.4, discountNote: 'Melhor preço/mil' },
+      {
+        qty: 1000,
+        label: '1.000 unidades',
+        multiplier: 1,
+        fixedPrice: 159.9,
+        variantPrices: { '10x15|4x4': 210.0 },
+        discountNote: 'Mais pedido',
+      },
+      {
+        qty: 2500,
+        label: '2.500 unidades',
+        multiplier: 1.594,
+        fixedPrice: 254.9,
+        variantPrices: { '10x15|4x4': 310.0 },
+      },
+      {
+        qty: 5000,
+        label: '5.000 unidades',
+        multiplier: 2.689,
+        fixedPrice: 429.9,
+        variantPrices: { '10x15|4x4': 497.0 },
+      },
+      {
+        qty: 10000,
+        label: '10.000 unidades',
+        multiplier: 4.502,
+        fixedPrice: 719.9,
+        variantPrices: { '10x15|4x4': 810.0 },
+        discountNote: 'Melhor preço/mil',
+      },
     ],
   },
   {
@@ -406,6 +431,14 @@ export function calculateConfiguredPrice(
   finish: ProductOption,
   quantity: QuantityTier
 ): number {
+  const exactKey3 = `${format.id}|${material.id}|${finish.id}`;
+  const exactKey2 = `${format.id}|${finish.id}`;
+  const exactOverride =
+    quantity.variantPrices?.[exactKey3] ?? quantity.variantPrices?.[exactKey2];
+  if (typeof exactOverride === 'number' && exactOverride >= 0) {
+    return Math.max(0, Math.round(exactOverride * 100) / 100);
+  }
+
   const tierBase =
     typeof quantity.fixedPrice === 'number' && quantity.fixedPrice >= 0
       ? quantity.fixedPrice

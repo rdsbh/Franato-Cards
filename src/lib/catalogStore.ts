@@ -122,6 +122,20 @@ function sanitizeQuantities(quantities: QuantityTier[]): QuantityTier[] {
       if (typeof q.fixedPrice === 'number' && q.fixedPrice >= 0) {
         tier.fixedPrice = Math.min(1000000, Math.round(q.fixedPrice * 100) / 100);
       }
+      if (q.variantPrices && typeof q.variantPrices === 'object') {
+        const cleanVariants: Record<string, number> = {};
+        Object.entries(q.variantPrices)
+          .slice(0, 30)
+          .forEach(([k, v]) => {
+            const cleanKey = clampString(k, 80);
+            if (cleanKey && typeof v === 'number' && Number.isFinite(v) && v >= 0) {
+              cleanVariants[cleanKey] = Math.min(1000000, Math.round(v * 100) / 100);
+            }
+          });
+        if (Object.keys(cleanVariants).length > 0) {
+          tier.variantPrices = cleanVariants;
+        }
+      }
       if (q.discountNote?.trim()) {
         tier.discountNote = clampString(q.discountNote, 32);
       }
