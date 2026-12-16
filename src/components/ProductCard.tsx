@@ -236,14 +236,14 @@ export function ProductCard({
             <div className="text-xs text-zinc-400 mt-0.5">{selectedQty.label}</div>
           </div>
 
-          {/* Signature Crisp White Action Button */}
+          {/* Green Add-to-Cart Action Button */}
           <button
             type="button"
             onClick={handleAddClick}
-            className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
+            className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition-colors duration-150 cursor-pointer ${
               justAdded
-                ? 'bg-[#25D366] text-[#042311]'
-                : 'bg-white hover:bg-zinc-200 text-[#111215]'
+                ? 'bg-[#16A34A] text-white'
+                : 'bg-[#25D366] hover:bg-[#1EBE5D] text-[#042311]'
             }`}
           >
             {justAdded ? (
