@@ -22,6 +22,7 @@ import { ProductRow } from './components/ProductRow';
 import { ProductConfiguratorModal } from './components/ProductConfiguratorModal';
 import { CartView } from './components/CartView';
 import { AdminPanel } from './components/AdminPanel';
+import { LegalDocType, LegalModal } from './components/LegalModal';
 
 const STORAGE_ORDER_KEY = 'franato_order_items_v1';
 
@@ -44,6 +45,13 @@ export default function App() {
   const [activeCategory, setActiveCategory] = useState<CategoryId>('todos');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProduct, setSelectedProduct] = useState<PrintProduct | null>(null);
+  const [legalDoc, setLegalDoc] = useState<LegalDocType | null>(() =>
+    window.location.hash === '#privacidade'
+      ? 'privacidade'
+      : window.location.hash === '#termos'
+        ? 'termos'
+        : null
+  );
 
   const [orderItems, setOrderItems] = useState<ConfiguredOrderItem[]>(() => {
     try {
@@ -56,9 +64,18 @@ export default function App() {
 
   useEffect(() => {
     const onHashChange = () => {
-      if (window.location.hash === '#admin') setViewMode('admin');
-      else if (window.location.hash === '#carrinho') setViewMode('cart');
-      else setViewMode('storefront');
+      if (window.location.hash === '#admin') {
+        setViewMode('admin');
+        setLegalDoc(null);
+      } else if (window.location.hash === '#carrinho') {
+        setViewMode('cart');
+        setLegalDoc(null);
+      } else {
+        setViewMode('storefront');
+        if (window.location.hash === '#privacidade') setLegalDoc('privacidade');
+        else if (window.location.hash === '#termos') setLegalDoc('termos');
+        else setLegalDoc(null);
+      }
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -423,6 +440,28 @@ export default function App() {
             <span className="font-mono tabular-nums text-zinc-300">
               {formatPhoneDisplay(settings.whatsappNumber)}
             </span>
+            <a
+              href="#privacidade"
+              onClick={(e) => {
+                e.preventDefault();
+                window.location.hash = 'privacidade';
+                setLegalDoc('privacidade');
+              }}
+              className="text-zinc-300 hover:text-white underline underline-offset-4 transition-colors"
+            >
+              Política de Privacidade
+            </a>
+            <a
+              href="#termos"
+              onClick={(e) => {
+                e.preventDefault();
+                window.location.hash = 'termos';
+                setLegalDoc('termos');
+              }}
+              className="text-zinc-300 hover:text-white underline underline-offset-4 transition-colors"
+            >
+              Termos e Condições
+            </a>
             <button
               type="button"
               onClick={openAdmin}
@@ -440,6 +479,22 @@ export default function App() {
         whatsappNumber={settings.whatsappNumber}
         onClose={() => setSelectedProduct(null)}
         onAddToOrder={handleAddToOrder}
+      />
+
+      <LegalModal
+        docType={legalDoc}
+        storeName={settings.storeName}
+        whatsappNumber={settings.whatsappNumber}
+        onClose={() => {
+          setLegalDoc(null);
+          if (window.location.hash === '#privacidade' || window.location.hash === '#termos') {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+        }}
+        onSwitchDoc={(nextDoc) => {
+          window.location.hash = nextDoc;
+          setLegalDoc(nextDoc);
+        }}
       />
     </div>
   );
